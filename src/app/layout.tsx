@@ -26,7 +26,7 @@ const mono = IBM_Plex_Mono({
 
 const title = `${profile.shortName} | ${profile.role}, ${profile.focus}`;
 const description =
-  "Software engineer building production backends and applied AI systems: RAG pipelines, LLM workflows, PyTorch models, and distributed services. M.S. Computer Science, NC State.";
+  "Software engineer building production backends and applied AI systems: RAG pipelines, LLM workflows, PyTorch models, and distributed services. Master of Computer Science, NC State.";
 
 export const metadata: Metadata = {
   title,

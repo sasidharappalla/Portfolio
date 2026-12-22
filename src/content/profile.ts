@@ -1,5 +1,5 @@
 // Single source of truth for every word on the site.
-// Facts mirror the Nov 2026 resume.
+// Facts mirror the Dec 2026 resume and the measured results in each repository.
 
 export const profile = {
   name: { first: "Pavan Sai", accent: "Sasidhar", last: "Appalla" },
@@ -17,26 +17,26 @@ export const profile = {
 
 export const spec: { label: string; value: string }[] = [
   { label: "Based in", value: "Raleigh, NC" },
-  { label: "Education", value: "M.S. Computer Science, NC State '26" },
+  { label: "Education", value: "Master of Computer Science, NC State '26" },
   { label: "Experience", value: "1.5 yrs full-time + ISRO internship" },
   { label: "Languages", value: "Python · TypeScript · Go · SQL" },
   { label: "Focus", value: "RAG, LLM workflows, distributed systems" },
 ];
 
-// Animated readout in the hero. Values come from the DocuQuery evaluation harness.
+// Animated readout in the hero. Values come from eval/scifact_results.json in the DocuQuery repo.
 export const evalReadout = {
-  title: "docuquery / eval",
+  title: "docuquery / eval.benchmark",
   rows: [
-    { metric: "faithfulness", value: 0.82, display: "0.82" },
-    { metric: "precision@k", value: 0.71, display: "0.71" },
-    { metric: "p50 latency", value: 0.62, display: "<940 ms" },
+    { metric: "vector nDCG@10", value: 0.645, display: "0.645" },
+    { metric: "hybrid nDCG@10", value: 0.687, display: "0.687" },
+    { metric: "hybrid recall@10", value: 0.836, display: "0.836" },
   ],
-  footer: "500+ chunks · sentence-transformers · ChromaDB",
+  footer: "BEIR SciFact · 5,183 documents · 300 queries",
 };
 
 export const proof: { figure: string; unit?: string; caption: string; source: string }[] = [
   { figure: "100K", unit: "+", caption: "clinical and research records processed per day", source: "Rygen BioPharma" },
-  { figure: "0.82", caption: "RAG answer faithfulness, measured by an automated harness", source: "DocuQuery" },
+  { figure: "0", caption: "of 4,000 events lost with Kafka down and a service killed mid-run", source: "LabFlow" },
   { figure: "0.91", caption: "balanced accuracy on held-out wearable-sensor data", source: "Terrain recognition" },
   { figure: "85", unit: "%+", caption: "test coverage held across 12+ production releases", source: "Rygen BioPharma" },
 ];
@@ -45,7 +45,7 @@ export const experience = [
   {
     company: "Rygen BioPharma",
     role: "Software Engineer",
-    place: "Hyderabad, India",
+    place: "Remote · Hyderabad, India",
     start: "Mar 2023",
     end: "Aug 2024",
     summary: "Research platform, data pipelines, and release quality for a biotech startup.",
@@ -88,21 +88,36 @@ export type Project = {
 export const projects: Project[] = [
   {
     index: "01",
-    name: "DocuQuery",
-    kind: "RAG document Q&A platform",
-    dates: "Feb – Mar 2026",
-    thesis: "Retrieval-augmented answers with citations, and the evaluation to prove they are grounded.",
+    name: "AtlasStore",
+    kind: "Distributed object storage in Go",
+    dates: "2026",
+    thesis: "An S3-style store that repairs itself when a storage node dies.",
     points: [
-      "PDFs are chunked, embedded with sentence-transformers into ChromaDB, and answered with cited sources through pluggable Claude and OpenAI providers.",
-      "An automated harness scores faithfulness, precision@k, and latency on every change; a deterministic mock provider keeps CI keyless.",
-      "Packaged for Azure AKS with Helm and Terraform, with Prometheus metrics and structured logs.",
+      "Four services keep three copies of every 4 MB chunk. A write is acknowledged once two copies are on disk, and new versions appear atomically.",
+      "In tests that kill a real storage node, every chunk was back to three copies within 50 seconds. A background scrub finds and replaces corrupted copies.",
+      "Streams objects instead of buffering them: a 1 GB upload and download peaked at 65 MB of gateway memory.",
     ],
-    stack: ["Python", "FastAPI", "LangChain", "ChromaDB", "Helm", "Terraform"],
-    metric: { figure: "0.82", label: "faithfulness" },
-    href: "https://github.com/sasidharappalla/rag-qa-system",
+    stack: ["Go", "PostgreSQL", "Docker", "Prometheus"],
+    metric: { figure: "≤50s", label: "to full repair" },
+    href: "https://github.com/sasidharappalla/atlasstore",
   },
   {
     index: "02",
+    name: "DocuQuery",
+    kind: "RAG document Q&A platform",
+    dates: "2026",
+    thesis: "Answers from your PDFs with citations, and search quality measured on a public benchmark.",
+    points: [
+      "Hybrid search merges vector similarity with BM25 keyword matching. On BEIR SciFact it ranks 6.5% better than vector search alone, for about 4 ms more per query.",
+      "Claude and OpenAI are interchangeable, answers cite their passages, and a mock provider lets everything run without an API key.",
+      "Packaged for Azure AKS with Helm and Terraform, with Prometheus metrics and structured logs.",
+    ],
+    stack: ["Python", "FastAPI", "LangChain", "ChromaDB", "Helm", "Terraform"],
+    metric: { figure: "+6.5%", label: "better ranking than vector search" },
+    href: "https://github.com/sasidharappalla/rag-qa-system",
+  },
+  {
+    index: "03",
     name: "Project Athithi",
     kind: "Multilingual LLM concierge for hotels",
     dates: "Dec 2025 – Mar 2026",
@@ -116,7 +131,7 @@ export const projects: Project[] = [
     note: "Private repository",
   },
   {
-    index: "03",
+    index: "04",
     name: "Terrain Recognition",
     kind: "Deep learning on wearable sensors",
     dates: "Jan – Apr 2025",
@@ -129,26 +144,12 @@ export const projects: Project[] = [
     metric: { figure: "0.91", label: "balanced accuracy" },
     note: "NC State Neural Networks",
   },
-  {
-    index: "04",
-    name: "AtlasStore",
-    kind: "Distributed object storage in Go",
-    dates: "Jan – Feb 2026",
-    thesis: "An S3-style store that keeps data intact when a storage node dies.",
-    points: [
-      "Four services (gateway, metadata, storage nodes, repair worker) with 4 MB chunking, 3-way replication, SHA-256 integrity checks, and HMAC-signed URLs.",
-      "A self-healing worker re-replicates chunks when a node misses heartbeats, verified with node-kill drills and 500 × 8 MB benchmarks at 50-way concurrency.",
-    ],
-    stack: ["Go", "PostgreSQL", "Docker", "Prometheus"],
-    metric: { figure: "3×", label: "replication" },
-    href: "https://github.com/sasidharappalla/atlasstore",
-  },
 ];
 
 export const moreWork: { name: string; line: string; href?: string; tag: string }[] = [
   {
     name: "LabFlow",
-    line: "Event-driven research workflow backend with idempotent consumers and dead-letter replay.",
+    line: "Event pipeline with a transactional outbox. Under test, 4,000 of 4,000 events were counted exactly once with Kafka stopped and the processor killed mid-run.",
     tag: "TypeScript · Kafka · Airflow",
     href: "https://github.com/sasidharappalla/labflow",
   },
@@ -185,7 +186,7 @@ export const capabilities = [
 export const education = [
   {
     school: "North Carolina State University",
-    degree: "M.S. Computer Science",
+    degree: "Master of Computer Science",
     dates: "Aug 2024 – May 2026",
     detail: "GPA 3.53 / 4.00",
     courses: "Neural Networks · Deep Learning Beyond Accuracy · Cognitive Systems · Algorithms · Software Engineering · DBMS",
@@ -200,7 +201,7 @@ export const education = [
 ];
 
 export const credentials = [
-  { name: "Certified Ethical Hacker (CEH)", by: "EC-Council" },
+  { name: "Certified Ethical Hacker (CEH)", by: "EC-Council, 2023 – 2026" },
   { name: "Accelerated Computing with CUDA Python", by: "NVIDIA Deep Learning Institute" },
-  { name: "“Detecting Malware in the Age of AI”", by: "IJIRT, 2024 · co-author" },
+  { name: "“Detecting Malware in the Age of AI”", by: "Co-authored paper, accepted by IJIRT, 2024" },
 ];
